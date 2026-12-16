@@ -33,6 +33,7 @@ def parse_args(argv=None):
         ("sample-size", 1000),
         ("top-k", 1000),
         ("plot-top", 20),
+        ("ig-plot-top", 10),
         ("consensus-top", 50),
         ("seed", 42),
         ("batch-size", 8),

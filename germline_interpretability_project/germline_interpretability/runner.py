@@ -64,6 +64,7 @@ def validate_settings(settings):
     positive = [
         "top_k",
         "plot_top",
+        "ig_plot_top",
         "consensus_top",
         "batch_size",
         "loo_batch_size",
@@ -131,12 +132,13 @@ def run_group(
         plot_signed_values(
             ig,
             "ig_mean",
-            folder / "ig_top20_positive_negative.png",
-            title + "\nIntegrated gradients: top 20 positive and top 20 negative concepts",
+            folder / f"ig_top{settings.ig_plot_top}_positive_negative.png",
+            title + f"\nIntegrated gradients: top {settings.ig_plot_top} positive and top {settings.ig_plot_top} negative concepts",
             "Mean signed IG, summed over all occurrences in each patient",
             settings,
             folder / "ig_patient_tokens.parquet",
             "signed_ig",
+            top_k=settings.ig_plot_top,
         )
     consensus_metadata = None
     if "feature_consensus" in settings.methods:
@@ -324,24 +326,26 @@ def run_suite(args):
     genes = configs["full_history"]["genes"]
     if genes != configs["pre_malignancy"]["genes"]:
         raise ValueError("Baseline model gene orders differ.")
-    target = configs["full_history"].get("target")
-    if target != configs["pre_malignancy"].get("target"):
-        raise ValueError("Baseline models predict different targets.")
-    panel = genes
-    if target is not None:
-        panel = target.get("effective_genes") if isinstance(target, dict) else None
-        if (
-            not isinstance(panel, list) or not panel
-            or any(not isinstance(gene, str) for gene in panel)
-            or len(panel) != len(set(panel))
-            or not set(panel).issubset(genes)
-        ):
-            raise ValueError("Invalid target.effective_genes in the saved model configs.")
-        if not settings.genes:
-            settings = replace(settings, genes=tuple(panel))
-    unknown = set(settings.genes) - set(panel)
-    if unknown:
-        raise ValueError(f"Genes outside the saved model target panel: {sorted(unknown)}")
+    target_panels = {}
+    for period in MODEL_PERIODS:
+        target = configs[period].get("target")
+        if target is None:
+            panel = genes
+        elif isinstance(target, dict):
+            panel = target.get("effective_genes")
+        else:
+            panel = None
+        if not isinstance(panel, (list, tuple)) or not panel:
+            raise ValueError(f"{period} model config has an empty or invalid effective target panel.")
+        panel = list(panel)
+        if len(panel) != len(set(panel)) or set(panel) - set(genes):
+            raise ValueError(f"{period} model config has duplicate or unknown target genes.")
+        target_panels[period] = panel
+    if target_panels["full_history"] != target_panels["pre_malignancy"]:
+        raise ValueError("Baseline model target gene panels differ.")
+    target_genes = target_panels["full_history"]
+    if set(settings.genes) - set(target_genes):
+        raise ValueError(f"Unknown target genes: {sorted(set(settings.genes)-set(target_genes))}")
     architecture = [
         "ehr_model",
         "survey_model",
@@ -375,7 +379,7 @@ def run_suite(args):
         if saved != configs["full_history"].get("cohort_signature"):
             raise ValueError("Split metadata does not match the selected models.")
     membership = read_gene_membership(
-        training_settings["full_history"].entries_path, holdouts, genes, target_genes=panel,
+        training_settings["full_history"].entries_path, holdouts, genes, target_genes
     )
     if Path(training_settings["pre_malignancy"].entries_path).resolve() != Path(training_settings["full_history"].entries_path).resolve():
         raise ValueError("Baseline models must share the entries table for gene membership.")
@@ -404,8 +408,6 @@ def run_suite(args):
             "numpy": np.__version__, "pandas": pd.__version__,
         },
     }
-    if target is not None:
-        provenance["target"] = target
     output.mkdir(parents=True, exist_ok=True)
     jobs = []
     for period in MODEL_PERIODS:
@@ -455,6 +457,8 @@ def run_suite(args):
         {
             "settings": asdict(settings),
             "models": {k: str(v) for k, v in folders.items()},
+            "target_genes": target_genes,
+            "target_definition": configs["full_history"].get("target"),
             "provenance": provenance,
         },
     )

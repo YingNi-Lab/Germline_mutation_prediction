@@ -79,10 +79,12 @@ def analyze_genes(membership, genes, features, settings, folder, title, sequence
                 if method == "attention":
                     plot_attention(summary, gene_folder / filename, gene_folder, settings, caption)
                 else:
+                    plot_top = settings.ig_plot_top if method == "ig" else settings.plot_top
                     plot_signed_values(summary, f"{method}_mean",
-                        gene_folder / f"{method}_top20_positive_negative.png", caption,
+                        gene_folder / f"{method}_top{plot_top}_positive_negative.png", caption,
                         "Mean conditional leave-one-out logit effect" if method == "loo" else "Mean signed integrated gradients",
-                        settings, gene_folder / filename, value)
+                        settings, gene_folder / filename, value,
+                        top_k=plot_top)
         combined.insert(0, "gene", gene)
         combined.to_csv(gene_folder / f"{gene}_feature_relevance.csv", index=False)
         consensus_metadata = None
@@ -101,11 +103,11 @@ def analyze_genes(membership, genes, features, settings, folder, title, sequence
             "analysis": title,
             "bootstrap_repetitions": settings.bootstrap_repetitions,
             "plots": "Gene carriers only; control estimates and carrier-minus-control differences are in the gene CSV.",
-            "target": "The existing binary susceptibility output; no gene-specific output head exists.",
-            "carrier_definition": "Saved-order gene label vector equals one for this gene; multi-gene carriers may appear in multiple gene reports.",
-            "control_definition": "Patients whose saved binary model target label is zero.",
+            "target": "The effective target panel saved in the model config; no gene-specific output head exists.",
+            "carrier_definition": "Saved-order input gene vector equals one for this target gene; multi-gene carriers may appear in multiple gene reports.",
+            "control_definition": "Patients with binary model label 0 across the effective target panel; carriers only in non-target genes are included as controls.",
             "estimator": "Within patient/concept mean attention or summed LOO/IG, then equal-patient mean among patients with that concept.",
-            "difference": "Gene-carrier conditional mean minus control conditional mean; independently bootstrap the two groups.",
+            "difference": "Gene-carrier conditional mean minus mutation-negative conditional mean; independently bootstrap the two groups.",
             "feature_universe": "The same cohort top-K concepts used by the main analyses; not reselected per gene.",
             "ci": "Pointwise 95% percentile patient bootstrap; at least two token-present patients per estimated group required.",
             "low_support": "Fewer than ten token-present patients are flagged in every summary; bootstrap does not remedy rare-carrier uncertainty.",

@@ -12,6 +12,7 @@ class AnalysisSettings:
     sample_size: int = 1000
     top_k: int = 1000
     plot_top: int = 20
+    ig_plot_top: int = 10
     consensus_top: int = 50
     seed: int = 42
     split: str = "validation"

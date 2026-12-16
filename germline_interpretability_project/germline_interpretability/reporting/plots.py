@@ -20,14 +20,11 @@ ORANGE = "#ed9348"
 def concept_label(row, width=25, max_chars=90):
     value = getattr(row, "concept_name", "")
     if not isinstance(value, str) or not value.strip():
-        value = f"MedRep row {int(row.medrep_row)}"
+        value = "Unnamed concept"
     value = " ".join(value.split())
     if len(value) > max_chars:
         value = value[: max_chars - 1] + "…"
-    return (
-        "\n".join(textwrap.wrap(value, width=width, break_long_words=False))
-        + f" [{int(row.medrep_row)}]"
-    )
+    return "\n".join(textwrap.wrap(value, width=width, break_long_words=False))
 
 
 def empty_plot(path, title, message):
@@ -144,9 +141,10 @@ def signed_top(table, column, count):
 
 
 def plot_signed_values(
-    table, column, path, title, xlabel, settings, observations_path=None, value_column=None
+    table, column, path, title, xlabel, settings, observations_path=None, value_column=None, top_k=None
 ):
-    top = signed_top(table, column, settings.plot_top)
+    plot_top = settings.plot_top if top_k is None else top_k
+    top = signed_top(table, column, plot_top)
     if top.empty:
         empty_plot(path, title, "No finite nonzero effects are available.")
         return
@@ -208,7 +206,8 @@ def plot_signed_values(
     plt.close(fig)
     if observations is not None:
         plot_token_distributions(table, column, observations, value_column,
-                                 path.with_name(path.stem + "_boxplot.png"), settings, title)
+                                 path.with_name(path.stem + "_boxplot.png"), settings, title,
+                                 top_k=plot_top)
 
 
 def plot_representations(frame, folder, title):
@@ -377,10 +376,12 @@ def plot_modalities(summary, patients, folder, settings, title):
         plt.close(fig)
 
 
-def plot_token_distributions(table, column, observations, value_column, path, settings, title, attention=False):
+def plot_token_distributions(table, column, observations, value_column, path, settings, title,
+                             attention=False, top_k=None):
     """One box and all actual patient values per concept; whiskers describe spread."""
-    top = (table.dropna(subset=[column]).nlargest(settings.plot_top, column)
-           if attention else signed_top(table, column, settings.plot_top))
+    plot_top = settings.plot_top if top_k is None else top_k
+    top = (table.dropna(subset=[column]).nlargest(plot_top, column)
+           if attention else signed_top(table, column, plot_top))
     if top.empty:
         empty_plot(path, title, "No finite token effects available.")
         return
@@ -423,7 +424,7 @@ def plot_token_distributions(table, column, observations, value_column, path, se
     save_plot_data(path, {"summary":top, "box_statistics":pd.DataFrame(summaries),
                          "points":pd.concat(points,ignore_index=True)},
                    {"kind":"patient_token_boxplot", "title":title, "score":value_column,
-                    "selection_column":column, "plot_top":settings.plot_top,
+                    "selection_column":column, "plot_top":plot_top,
                     "patient_aggregation":"Mean within patient/concept; LOO/IG inputs already hold one summed effect per patient/concept.",
                     "whiskers":"1.5 times the interquartile range; NOT confidence intervals.",
                     "points":"Every actual token-present patient, including outliers; no bootstrap samples plotted.",
