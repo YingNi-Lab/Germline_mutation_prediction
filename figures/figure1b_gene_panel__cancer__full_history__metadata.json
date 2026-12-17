@@ -1,0 +1,23 @@
+{
+  "figure_kind": "gene-panel",
+  "source_csvs": [
+    "/home/jupyter/workspace/data_bucket/saved_models_final/split_gene_counts.csv"
+  ],
+  "source_sha256": {
+    "/home/jupyter/workspace/data_bucket/saved_models_final/split_gene_counts.csv": "704f2faf212c01faf656195bc1f221e628b8203af86c62097e751409e08f03ee"
+  },
+  "figures": [
+    "figure1b_gene_panel__cancer__full_history.png",
+    "figure1b_gene_panel__cancer__full_history.pdf"
+  ],
+  "plotted_data": "figure1b_gene_panel__cancer__full_history__plotted_data.csv",
+  "cohort": "cancer",
+  "history_period": "full_history",
+  "split_order": [
+    "train",
+    "validation",
+    "test"
+  ],
+  "count_definition": "Patients with a positive gene label in each split. Patients may appear under multiple genes.",
+  "count_label_format": "training/validation/test, shown to the right of each bar."
+}

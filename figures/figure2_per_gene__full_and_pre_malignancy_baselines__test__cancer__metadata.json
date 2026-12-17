@@ -1,0 +1,97 @@
+{
+  "figure_kind": "per-gene",
+  "source_csvs": [
+    "/home/jupyter/workspace/data_bucket/saved_models_final/full_history/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/pre_malignancy/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv"
+  ],
+  "source_sha256": {
+    "/home/jupyter/workspace/data_bucket/saved_models_final/full_history/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv": "87994a5d353abab326ace736ec3face8b71f2f1d27fcf1c569bbe254d51f7ba5",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/pre_malignancy/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv": "596abbcd3399428d05e392449a28e20d1f25529ccb5b6361b17a36af2f107176"
+  },
+  "figures": [
+    "figure2_per_gene__full_and_pre_malignancy_baselines__test__cancer.png",
+    "figure2_per_gene__full_and_pre_malignancy_baselines__test__cancer.pdf"
+  ],
+  "plotted_data": "figure2_per_gene__full_and_pre_malignancy_baselines__test__cancer__plotted_data.csv",
+  "split": "test",
+  "cohort": "cancer",
+  "metrics": [
+    "roc_auc",
+    "pr_auc_lift"
+  ],
+  "confidence_interval_columns": "<metric>_ci95_low and <metric>_ci95_high",
+  "confidence_intervals": "Existing pointwise 95% endpoints; not recomputed or adjusted.",
+  "lift_definition": "Non-interpolated average precision divided by prevalence in this exact evaluation sample.",
+  "notes": "Points: estimates; whiskers: pointwise 95% confidence intervals.",
+  "gene_order_by_history": {
+    "full_history": [
+      "SDHB",
+      "APC",
+      "RAD51C",
+      "PMS2",
+      "MSH2",
+      "BRCA1",
+      "BRCA2",
+      "NBN",
+      "RAD51D",
+      "CHEK2",
+      "MLH1",
+      "MSH3",
+      "RAD50",
+      "MITF",
+      "BLM",
+      "PALB2",
+      "NF1",
+      "MSH6",
+      "RET",
+      "MUTYH",
+      "CDKN2A",
+      "WRN",
+      "RECQL4",
+      "TP53",
+      "BARD1",
+      "SDHA",
+      "POT1",
+      "POLE",
+      "BRIP1",
+      "Overall model (any-gene target)"
+    ],
+    "pre_malignancy": [
+      "BARD1",
+      "MSH2",
+      "POLE",
+      "MSH3",
+      "SDHB",
+      "RET",
+      "BRCA2",
+      "BRCA1",
+      "NBN",
+      "MLH1",
+      "WRN",
+      "PALB2",
+      "TP53",
+      "PMS2",
+      "CHEK2",
+      "MITF",
+      "POT1",
+      "MUTYH",
+      "RAD50",
+      "SDHA",
+      "MSH6",
+      "RAD51C",
+      "CDKN2A",
+      "APC",
+      "BRIP1",
+      "BLM",
+      "RECQL4",
+      "NF1",
+      "RAD51D",
+      "Overall model (any-gene target)"
+    ]
+  },
+  "lift_display_limits": [
+    0,
+    20.0
+  ],
+  "lift_overflow_marker": "Right arrow when estimate or upper 95% CI exceeds the display limit; original values retained."
+}

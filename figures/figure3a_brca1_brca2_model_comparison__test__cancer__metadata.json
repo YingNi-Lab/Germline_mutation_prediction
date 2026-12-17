@@ -1,0 +1,33 @@
+{
+  "figure_kind": "brca-comparison",
+  "source_csvs": [
+    "/home/jupyter/workspace/data_bucket/saved_models_final/full_history/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/pre_malignancy/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/BRCA_2_Model/high_penetrance/comparison_per_gene_metrics.csv"
+  ],
+  "source_sha256": {
+    "/home/jupyter/workspace/data_bucket/saved_models_final/full_history/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv": "87994a5d353abab326ace736ec3face8b71f2f1d27fcf1c569bbe254d51f7ba5",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/pre_malignancy/baseline__conditions_drugs__survey__train_cancer__no_projection/per_gene_metrics.csv": "596abbcd3399428d05e392449a28e20d1f25529ccb5b6361b17a36af2f107176",
+    "/home/jupyter/workspace/data_bucket/saved_models_final/BRCA_2_Model/high_penetrance/comparison_per_gene_metrics.csv": "a300a5176b2b23be1516a574073390ef1a09a8605d573bc333adf09130b4dea5"
+  },
+  "figures": [
+    "figure3a_brca1_brca2_model_comparison__test__cancer.png",
+    "figure3a_brca1_brca2_model_comparison__test__cancer.pdf"
+  ],
+  "plotted_data": "figure3a_brca1_brca2_model_comparison__test__cancer__plotted_data.csv",
+  "split": "test",
+  "cohort": "cancer",
+  "metrics": [
+    "roc_auc",
+    "pr_auc_lift"
+  ],
+  "confidence_interval_columns": "<metric>_ci95_low and <metric>_ci95_high",
+  "confidence_intervals": "Existing pointwise 95% endpoints; not recomputed or adjusted.",
+  "lift_definition": "Non-interpolated average precision divided by prevalence in this exact evaluation sample.",
+  "notes": "Points: estimates; whiskers: pointwise 95% confidence intervals.",
+  "lift_display_limits": [
+    0,
+    20.0
+  ],
+  "lift_overflow_marker": "Upward triangle when estimate or upper 95% CI exceeds the display limit; original values retained."
+}

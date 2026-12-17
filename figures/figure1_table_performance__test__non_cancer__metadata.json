@@ -1,0 +1,34 @@
+{
+  "figure_kind": "table",
+  "source_csvs": [
+    "/home/jupyter/workspace/data_bucket/saved_models_final/comparison_metrics.csv"
+  ],
+  "source_sha256": {
+    "/home/jupyter/workspace/data_bucket/saved_models_final/comparison_metrics.csv": "d0821a4ed9666a76b4f5cf179b3f23d8aa25c2217e17bb46b57f8f1b2abc7af4"
+  },
+  "figures": [
+    "figure1_table_performance__test__non_cancer.png",
+    "figure1_table_performance__test__non_cancer.pdf"
+  ],
+  "plotted_data": "figure1_table_performance__test__non_cancer__plotted_data.csv",
+  "split": "test",
+  "cohort": "non_cancer",
+  "metrics": [
+    "roc_auc",
+    "pr_auc",
+    "pr_auc_lift"
+  ],
+  "confidence_interval_columns": "<metric>_ci95_low and <metric>_ci95_high",
+  "confidence_intervals": "Existing pointwise 95% endpoints; not recomputed or adjusted.",
+  "lift_definition": "Non-interpolated average precision divided by prevalence in this exact evaluation sample.",
+  "notes": "Points: estimates; whiskers: pointwise 95% confidence intervals.",
+  "auroc_display_limits": [
+    0.45,
+    0.7
+  ],
+  "lift_display_limits": [
+    0,
+    2.0
+  ],
+  "lift_overflow_marker": "Upward triangle when estimate or upper 95% CI exceeds the display limit; original values retained."
+}
