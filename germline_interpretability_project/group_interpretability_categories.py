@@ -43,6 +43,7 @@ import hashlib
 import json
 import os
 import re
+import textwrap
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -882,22 +883,24 @@ def plot_ranked_category_metrics(summaries: pd.DataFrame, output_dir: Path) -> l
         selected["mean"] = pd.to_numeric(selected["mean"], errors="coerce")
         selected = selected[np.isfinite(selected["mean"].to_numpy(dtype=float))]
         selected = selected.sort_values("mean", ascending=False, kind="stable").reset_index(drop=True)
-        selected["plot_label"] = selected.apply(
-            lambda row: (
-                f"{type_labels.get(row.category_type, row.category_type)} "
-                f"{row.category_code}: {row.category_name}"
-            ),
-            axis=1,
-        )
-
-        height = max(5.5, 0.34 * max(len(selected), 1) + 2.0)
+        # Put the code on its own line and wrap long category names. Allocate
+        # vertical space based on the actual number of lines in each label.
+        labels = []
+        for row in selected.itertuples(index=False):
+            heading = f"{type_labels.get(row.category_type, row.category_type)} {row.category_code}"
+            name = "\n".join(textwrap.wrap(str(row.category_name), width=40,
+                                          break_long_words=False, break_on_hyphens=False))
+            labels.append(f"{heading}\n{name}" if name else heading)
+        row_heights = np.array([0.17 * (label.count("\n") + 1) + 0.12 for label in labels])
+        plot_height = float(row_heights.sum())
+        height = max(5.5, 2.2 + plot_height)
         fig, ax = plt.subplots(figsize=(12, height))
         if selected.empty:
             ax.text(0.5, 0.5, "No category scores available for this metric.",
                     ha="center", va="center", transform=ax.transAxes)
             ax.set_axis_off()
         else:
-            y_positions = np.arange(len(selected))
+            y_positions = np.cumsum(row_heights) - row_heights / 2
             means = selected["mean"].to_numpy(dtype=float)
             ci_low = pd.to_numeric(selected["ci95_low"], errors="coerce").to_numpy(dtype=float)
             ci_high = pd.to_numeric(selected["ci95_high"], errors="coerce").to_numpy(dtype=float)
@@ -919,18 +922,21 @@ def plot_ranked_category_metrics(summaries: pd.DataFrame, output_dir: Path) -> l
             ax.axvline(spec["reference"], color="#475569", linestyle="--",
                        linewidth=1.1, zorder=0)
             ax.set_yticks(y_positions)
-            ax.set_yticklabels(selected["plot_label"].tolist(), fontsize=8.5)
-            ax.invert_yaxis()
+            ax.set_yticklabels(labels, fontsize=8.5, ha="right", multialignment="right",
+                               linespacing=1.15)
+            ax.tick_params(axis="y", pad=8, length=0)
+            ax.set_ylim(plot_height, 0)
             ax.set_xlabel(spec["xlabel"])
             ax.grid(axis="x", color="#dbe2ea", linewidth=0.7, alpha=0.8)
             ax.set_axisbelow(True)
-            handles, labels = ax.get_legend_handles_labels()
+            handles, legend_labels = ax.get_legend_handles_labels()
             handles.append(Line2D([0], [0], color="#475569", linestyle="--", linewidth=1.1))
-            labels.append(spec["reference_label"])
-            ax.legend(handles, labels, loc="best", frameon=False, fontsize=8.5)
+            legend_labels.append(spec["reference_label"])
+            ax.legend(handles, legend_labels, loc="lower left", bbox_to_anchor=(0, 1.01),
+                      ncol=3, frameon=False, fontsize=8.5, borderaxespad=0)
 
-        ax.set_title(spec["title"], loc="left", fontsize=12, pad=12)
-        fig.tight_layout()
+        ax.set_title(spec["title"], loc="left", fontsize=12, pad=32 if not selected.empty else 12)
+        fig.tight_layout(pad=1.2)
         path = output_dir / spec["filename"]
         fig.savefig(path, dpi=180, bbox_inches="tight")
         plt.close(fig)
